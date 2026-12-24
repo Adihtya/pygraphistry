@@ -10,7 +10,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Performance
 
-- **cuGraph node write-back on dense positional ids**: when a cuGraph node algorithm returns one row per node and the node table's id column is exactly `0..n-1` in row order, the result columns are attached by scattering (or, when scatter refuses, sorting) the solver output by vertex id on the device instead of a keyed hash merge: each result column is scattered by vertex id into a dense device column with libcudf operations only (no CuPy import or first-use kernel compilation), falling back to a device sort when scatter is not applicable (nulls, duplicates, non-cuDF) and to the existing keyed merge when the sorted ids are still not dense `0..n-1`. `get_degrees` uses the same device ordering for its cuDF node attach.
+- **cuGraph node results attached by position on dense ids**: when the node table's id column is exactly `0..n-1` in row order and a cuGraph node algorithm returns one row per node, the result columns are scattered by vertex id on the device instead of joined with a keyed merge, which lowers peak device memory (measured on PageRank). A result column holding nulls is sorted by vertex id instead. Other ids, other row counts and non-numeric result columns use the keyed merge as before. `get_degrees` attaches its cuDF node columns the same way.
+
 - **cuGraph connected components label readout**: `g.compute_cugraph("connected_components")` now computes the highest existing component label with a reduction on the column to choose the next singleton label for isolate nodes. The label column is no longer copied to the host. Results (values, dtypes, row order and index) are unchanged.
 
 - With automatic indexing, a seeded GFQL hop that chooses a scan at the cost gate skips building a temporary node ID index. The planner can still build adjacency indexes to estimate the cost.

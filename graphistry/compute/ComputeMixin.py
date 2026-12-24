@@ -390,11 +390,11 @@ class ComputeMixin(Plottable):
         nodes_base = g_nodes._nodes[keep]
         nodes_df = None
         if (
-            len(deg) == len(nodes_base)
-            and is_cudf_series(nodes_base[node_id])
+            is_cudf_series(nodes_base[node_id])
+            and len(deg) == len(nodes_base)
             and ordered_vertex_ids(nodes_base[node_id])
         ):
-            ordered = device_ordered_output(nodes_base, deg, node_id)
+            ordered = device_ordered_output(deg, node_id)
             if ordered is not None:
                 nodes_df = attach_ordered_node_columns(nodes_base, ordered, node_id)
         if nodes_df is None:
