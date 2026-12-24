@@ -10,6 +10,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Performance
 
+- **GFQL Polars expression lowering**: the empty frame used to resolve an expression's output type is now built once per lowering step instead of once per question, which shortens queries with many comparisons such as `MATCH ()-[r1]->(n)-[r2]->() WHERE r1.day = r2.day AND r1.tail = r2.tail AND r1.arr < r2.dep WITH n.id AS id, count(DISTINCT r1.tail) AS c RETURN id, c ORDER BY c DESC, id LIMIT 10`. Results are unchanged.
 - Adding a relationship type with `g.gfql_index_edges("both", type_column="type", type_values=["K"])` reuses valid forward and reverse indexes independently. Explicit untyped index builds still rebuild the requested directions.
 
 - With automatic indexing, a seeded GFQL hop that chooses a scan at the cost gate skips building a temporary node ID index. The planner can still build adjacency indexes to estimate the cost.
