@@ -13,7 +13,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **cuGraph node results attached by position on dense ids**: when the node table's id column is exactly `0..n-1` in row order and a cuGraph node algorithm returns one row per node, the result columns are scattered by vertex id on the device instead of joined with a keyed merge, which lowers peak device memory (measured on PageRank). A result column holding nulls is sorted by vertex id instead. Other ids, other row counts and non-numeric result columns use the keyed merge as before. `get_degrees` attaches its cuDF node columns the same way.
 - Adding a relationship type with `g.gfql_index_edges("both", type_column="type", type_values=["K"])` reuses valid forward and reverse indexes independently. Explicit untyped index builds still rebuild the requested directions.
 
-- **cuGraph connected components label readout**: `g.compute_cugraph("connected_components")` now computes the highest existing component label with a reduction on the column to choose the next singleton label for isolate nodes. The label column is no longer copied to the host. Results (values, dtypes, row order and index) are unchanged.
+- **cuGraph connected components label readout**: `g.compute_cugraph("connected_components")` and `"strongly_connected_components"` now compute the highest existing component label with a reduction on the column to choose the next singleton label for isolate nodes. The label column is no longer copied to the host. Results (values, dtypes, row order and index) are unchanged.
 
 - With automatic indexing, a seeded GFQL hop that chooses a scan at the cost gate skips building a temporary node ID index. The planner can still build adjacency indexes to estimate the cost.
 
